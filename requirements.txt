@@ -23,6 +23,7 @@ django-jazzmin==3.0.5
 durationpy==0.10
 filelock==3.32.3
 filetype==1.2.0
+Faker==37.6.0
 flatbuffers==25.12.19
 frozenlist==1.8.0
 fsspec==2026.7.0

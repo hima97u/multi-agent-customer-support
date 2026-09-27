@@ -76,6 +76,52 @@ def load_documents():
         _get_collection().add(documents=documents, ids=ids)
 
     print(f"Loaded {len(documents)} chunks into ChromaDB")
+
+
+def ingest_database_records(order_ids, refund_ids):
+    """Embed the newly seeded order and refund records into the RAG collection."""
+    from orders.models import Order, RefundRequest
+
+    documents = []
+    ids = []
+
+    for order in Order.objects.filter(id__in=order_ids).iterator():
+        documents.append(
+            " ".join(
+                [
+                    f"Order {order.id}",
+                    f"customer {order.user_id}",
+                    f"product {order.product_name}",
+                    f"amount {order.amount}",
+                    f"status {order.status}",
+                    f"carrier {order.carrier}",
+                    f"tracking number {order.tracking_number}",
+                    f"delivery address {order.delivery}",
+                    f"ordered on {order.created_at.isoformat()}",
+                ]
+            )
+        )
+        ids.append(f"seed-order-{order.id}")
+
+    for refund in RefundRequest.objects.filter(id__in=refund_ids).iterator():
+        documents.append(
+            " ".join(
+                [
+                    f"Refund request {refund.id}",
+                    f"order {refund.order_id}",
+                    f"customer {refund.user_id}",
+                    f"reason {refund.reason}",
+                    f"status {refund.status}",
+                    f"created on {refund.created_at.isoformat()}",
+                ]
+            )
+        )
+        ids.append(f"seed-refund-{refund.id}")
+
+    if documents:
+        _get_collection().add(documents=documents, ids=ids)
+
+    return len(documents)
     
         
 
