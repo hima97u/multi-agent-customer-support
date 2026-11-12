@@ -9,6 +9,8 @@
 [![Docker Compose](https://img.shields.io/badge/Docker%20Compose-Enabled-2496ED.svg?logo=docker&logoColor=white)](https://www.docker.com/)
 [![Bootstrap 5](https://img.shields.io/badge/Bootstrap-5.3-7952B3.svg?logo=bootstrap&logoColor=white)](https://getbootstrap.com/)
 
+[![OctoCounts](https://api.octocounts.com/badge/hima97u/multi-agent-customer-support/branch/main)](https://octocounts.com/github/hima97u/multi-agent-customer-support/tree/main?analysis=%7B%22ignoredDirs%22%3A%5B%5D%2C%22ignoredLanguages%22%3A%5B%5D%2C%22profile%22%3A%22default%22%2C%22includeDocs%22%3Afalse%2C%22includeTests%22%3Afalse%2C%22includeGenerated%22%3Afalse%7D)
+
 An enterprise-grade, autonomous **Multi-Agent Customer Support & Decision Platform** built with **Django**, **LangChain**, and **Google Gemini LLM**. The system features a 3-tier hierarchical agent architecture that autonomously handles customer inquiries, verifies delivery logistics, retrieves policy documentation via Retrieval-Augmented Generation (RAG), and arbitrates high-risk refund requests through automated managerial escalation and fraud risk profiling.
 
 ---
