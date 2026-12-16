@@ -25,6 +25,12 @@ An autonomous **3-Tier Multi-Agent Customer Support & Decision Platform** built 
 
 Built for **Roger Store**, this platform replaces scripted customer service bots with a collaborative network of specialized AI agents. Customers interact with an order-aware chat assistant that checks live tracking, retrieves store policies via **RAG**, escalates refund disputes to an AI manager, and runs automated fraud risk checks—all while streaming a live audit trail to a supervisor dashboard via **Server-Sent Events (SSE)**.
 
+The Multi-Agent Customer Support System replaces static scripted bots with a collaborative network of specialized AI agents designed for Roger Store (a consumer electronics retail brand). Customers interact with a front-line AI support assistant via an interactive portal tied directly to their live orders.
+
+The platform coordinates three distinct agents: **Sage** (Front-line Tier-1 Support), **Brimstone** (Senior Support Manager), and **Cypher** (Fraud Risk Analyst). Instead of hardcoded if-else routing, the agents use tool calling and nested delegation to review customer order history, consult real-time tracking data, query an embedded vector store for warranty/refund policies, evaluate dispute summaries, and calculate customer fraud risk metrics before rendering decisions.
+
+For operational transparency, the system includes a real-time Decision-Monitoring Dashboard for support supervisors. Powered by Server-Sent Events (SSE) and LangChain tool middleware, the dashboard provides a live audit trail that streams every prompt, database lookup, policy retrieval, inter-agent handoff, and final reasoning step as it happens in real time.
+
 ---
 
 ## ✨ Key Features
@@ -49,13 +55,18 @@ Built for **Roger Store**, this platform replaces scripted customer service bots
 
 ## 🛠️ Tech Stack
 
-| Layer | Technology |
-| :--- | :--- |
-| **Backend & Admin** | Django 6.0, Django Jazzmin |
-| **AI & Agents** | LangChain 1.3+, LangGraph, Google Gemini (`gemini-3.6-flash`) |
-| **Database & RAG** | PostgreSQL 16 (`psycopg`), ChromaDB, `pypdf` |
-| **Real-Time & UI** | Server-Sent Events (SSE), Bootstrap 5.3, Vanilla JS |
-| **Infrastructure** | Docker & Docker Compose |
+| Layer | Technology | Purpose |
+| :--- | :--- | :--- |
+| **Backend Web Framework** | Django 6.0.7 | Core application server, ORM, URL routing, user authentication, and admin portal. |
+| **Admin UI Theme** | django-jazzmin 3.0.5 | Modern, responsive interface for standard Django administration. |
+| **AI & Agent Orchestration** | LangChain 1.3+ / LangGraph | Agent creation (`create_agent`), tool calling, conversational memory (`InMemorySaver`), and middleware. |
+| **LLM Provider** | Google Gemini (`gemini-3.6-flash`) | Foundation language model powering reasoning, tool selection, and text generation. |
+| **Vector Store / RAG** | ChromaDB 1.5.9 | Persistent vector database indexing policy documents with embedding similarity search. |
+| **Relational Database** | PostgreSQL 16 (`psycopg` 3.3.4) | Primary ACID store for users, catalog products, orders, refunds, and agent audit trails. |
+| **Real-Time Streaming** | Server-Sent Events (SSE) | Unidirectional live streaming of agent audit logs to the supervisor dashboard via Python `queue.Queue`. |
+| **Containerization** | Docker & Docker Compose | Multi-container setup for local PostgreSQL and ChromaDB server instances. |
+| **Frontend Presentation** | Bootstrap 5.3 + Vanilla JS | Lightweight, clean UI styling for customer order management and split-pane monitoring. |
+| **Document Parsing** | `pypdf` 6.16.1 | Extracts raw text from company policy PDFs for vector chunking and embedding. |
 
 ---
 
@@ -90,7 +101,7 @@ multi-agent-customer-support/
 
 ### 1. Clone & Configure Environment
 ```bash
-git clone [https://github.com/hima97u/multi-agent-customer-support.git](https://github.com/hima97u/multi-agent-customer-support.git)
+git clone https://github.com/hima97u/multi-agent-customer-support.git
 cd multi-agent-customer-support
 cp .env.example .env
 ```
@@ -154,6 +165,26 @@ python manage.py runserver 127.0.0.1:8000
 - **Customer Portal**: `http://127.0.0.1:8000/orders/` *(Demo users: `rathan`, `priya`, `arjun` | Password: `qwerty@123`)*
 - **Supervisor Dashboard**: `http://127.0.0.1:8000/support/dashboard/` *(Staff account required)*
 - **Admin Portal**: `http://127.0.0.1:8000/admin/`
+
+---
+
+## 🔐 Environment Variables
+
+All sensitive credentials and environment configurations are managed via `.env` using `python-decouple`.
+
+| Variable | Type | Required | Description | Example |
+| :--- | :--- | :---: | :--- | :--- |
+| `SECRET_KEY` | string | Yes | Django secret key for cryptographic signing | `django-insecure-k3y-eX@mpl3...` |
+| `DEBUG` | boolean | No | Enables Django debug mode (`True` for dev, `False` for prod; defaults to `False`) | `True` |
+| `GEMINI_API_KEY` | string | Yes | Google Gemini API key | `AIzaSyD...` |
+| `MODEL_NAME` | string | Yes | Gemini model identifier | `gemini-3.6-flash` |
+| `POSTGRES_DB` | string | Yes | PostgreSQL database name | `customer_support` |
+| `POSTGRES_USER` | string | Yes | PostgreSQL database username | `postgres` |
+| `POSTGRES_PASSWORD` | string | Yes | PostgreSQL database password | `postgres` |
+| `POSTGRES_HOST` | string | No | PostgreSQL host address (defaults to `localhost`) | `localhost` |
+| `POSTGRES_PORT` | integer | No | PostgreSQL port (defaults to `5432`) | `5432` |
+| `CHROMA_HOST` | string | No | ChromaDB service host (defaults to `localhost`) | `localhost` |
+| `CHROMA_PORT` | integer | No | ChromaDB service port (defaults to `8001`) | `8001` |
 
 ---
 
